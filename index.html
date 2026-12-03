@@ -1,726 +1,92 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cat Meme Machine</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@600;700&family=Space+Mono:wght@400;700&family=Playfair+Display:ital,wght@0,700;1,600&family=Space+Grotesk:wght@400;500;700&family=Permanent+Marker&family=Luckiest+Guy&family=Special+Elite&family=Tilt+Neon&display=swap');
-
-  :root{
-    --plum:#241623;
-    --coral:#FF6B5C;
-    --sun:#FFD166;
-    --mint:#7EE8C7;
-    --cream:#FFF8F0;
-  }
-
-  *{box-sizing:border-box;}
-
-  .cmg-root{
-    background: var(--plum);
-    color: var(--cream);
-    font-family:'Space Grotesk', sans-serif;
-    border-radius: 20px;
-    padding: 28px;
-    min-height: 640px;
-    display:flex;
-    flex-wrap:wrap;
-    gap:28px;
-    align-items:flex-start;
-    justify-content:center;
-  }
-
-  .cmg-title{
-    font-family:'Anton', sans-serif;
-    font-size: 28px;
-    letter-spacing: 0.5px;
-    color: var(--sun);
-    margin: 0 0 4px 0;
-    -webkit-text-stroke: 1px var(--plum);
-  }
-  .cmg-sub{
-    margin:0 0 20px 0;
-    font-size:13px;
-    color: color-mix(in srgb, var(--cream) 65%, transparent);
-  }
-
-  .cmg-panel{
-    width: 300px;
-    flex-shrink:0;
-  }
-
-  .cmg-field{ margin-bottom:18px; }
-  .cmg-label{
-    display:block;
-    font-size: 12px;
-    font-weight:700;
-    text-transform:uppercase;
-    letter-spacing: 0.08em;
-    color: var(--mint);
-    margin-bottom:8px;
-  }
-  .cmg-input, .cmg-textarea{
-    width:100%;
-    background: color-mix(in srgb, var(--cream) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--cream) 20%, transparent);
-    border-radius: 10px;
-    padding: 10px 12px;
-    color: var(--cream);
-    font-family:'Space Grotesk', sans-serif;
-    font-size: 14px;
-    resize: none;
-  }
-  .cmg-input:focus, .cmg-textarea:focus{
-    outline: 2px solid var(--coral);
-    outline-offset: 1px;
-  }
-
-  .cmg-style-grid{
-    display:grid;
-    grid-template-columns: 1fr 1fr;
-    gap:10px;
-  }
-  .cmg-style-btn{
-    background: color-mix(in srgb, var(--cream) 6%, transparent);
-    border: 1.5px solid color-mix(in srgb, var(--cream) 18%, transparent);
-    border-radius: 10px;
-    padding: 10px 6px;
-    color: var(--cream);
-    cursor:pointer;
-    font-size: 12px;
-    font-weight: 600;
-    text-align:center;
-    transition: transform 0.12s ease, border-color 0.12s ease;
-  }
-  .cmg-style-btn:hover{ transform: translateY(-1px); }
-  .cmg-style-btn.active{
-    border-color: var(--coral);
-    background: color-mix(in srgb, var(--coral) 18%, transparent);
-  }
-  .cmg-style-btn .preview{
-    display:block;
-    font-size:15px;
-    margin-bottom:4px;
-  }
-
-  .cmg-btn-row{ display:flex; gap:10px; margin-top: 22px; }
-  .cmg-btn{
-    flex:1;
-    border:none;
-    border-radius: 10px;
-    padding: 12px 10px;
-    font-family:'Space Grotesk', sans-serif;
-    font-weight:700;
-    font-size: 13px;
-    cursor:pointer;
-    transition: transform 0.12s ease, filter 0.12s ease;
-  }
-  .cmg-btn:hover{ transform: translateY(-1px); filter: brightness(1.08); }
-  .cmg-btn:active{ transform: translateY(0px); }
-  .cmg-btn.shuffle{ background: var(--mint); color: var(--plum); }
-  .cmg-btn.save{ background: var(--coral); color: var(--cream); }
-  .cmg-btn:disabled{
-    opacity: 0.45;
-    cursor: not-allowed;
-    transform: none;
-    filter: none;
-  }
-
-  .cmg-save-note{
-    margin: 10px 0 0 0;
-    font-size: 12px;
-    line-height: 1.4;
-    color: var(--sun);
-  }
-
-  .cmg-stage{
-    position:relative;
-    flex-shrink:0;
-  }
-  .cmg-frame{
-    background: var(--cream);
-    padding: 14px 14px 40px 14px;
-    border-radius: 4px;
-    box-shadow: 0 18px 40px rgba(0,0,0,0.35);
-    transform: rotate(-1.4deg);
-    position:relative;
-  }
-  .cmg-tape{
-    position:absolute;
-    top:-14px; left:50%;
-    transform: translateX(-50%) rotate(-3deg);
-    width:90px; height:28px;
-    background: color-mix(in srgb, var(--sun) 70%, white 20%);
-    opacity:0.85;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-  }
-  canvas{
-    display:block;
-    max-width: 440px;
-    width: 100%;
-    height:auto;
-    background:#111;
-    border-radius: 2px;
-  }
-  .cmg-caption-line{
-    text-align:center;
-    font-family:'Space Mono', monospace;
-    font-size:11px;
-    color: var(--plum);
-    opacity:0.55;
-    margin-top:8px;
-    letter-spacing: 0.03em;
-  }
-  .cmg-status{
-    position:absolute;
-    inset:0;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    color: var(--cream);
-    font-size: 13px;
-    font-family:'Space Mono', monospace;
-    background: rgba(0,0,0,0.25);
-    border-radius: 2px;
-  }
-  .cmg-status-box{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:12px;
-    text-align:center;
-    padding: 0 24px;
-  }
-  .cmg-retry{
-    background: var(--mint);
-    color: var(--plum);
-    border:none;
-    border-radius: 8px;
-    padding: 8px 14px;
-    font-family:'Space Grotesk', sans-serif;
-    font-weight:700;
-    font-size: 12px;
-    cursor:pointer;
-  }
-  .cmg-retry:hover{ filter: brightness(1.08); }
-
-  @media (max-width: 780px){
-    .cmg-root{ padding:18px; }
-    .cmg-panel{ width:100%; }
-    canvas{ max-width: 100%; }
-  }
-</style>
-</head>
-<body>
-<div class="cmg-root">
-  <div class="cmg-panel">
-    <h2 class="cmg-title">CAT MEME MACHINE</h2>
-    <p class="cmg-sub">Grab a random cat, drop in your caption, pick a look.</p>
-
-    <div class="cmg-field">
-      <label class="cmg-label">Your text</label>
-      <textarea id="cmgText" class="cmg-textarea" rows="3" placeholder="when the deploy finally works">when the build finally passes</textarea>
-    </div>
-
-    <div class="cmg-field">
-      <label class="cmg-label">Style</label>
-      <div class="cmg-style-grid" id="cmgStyleGrid">
-        <div class="cmg-style-btn active" data-style="classic">
-          <span class="preview" style="font-family:'Anton',sans-serif;">IMPACT</span>
-          Classic
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Roll procedurally generated pixel cats. Every one is unique, some are absurdly rare." />
+    <title>Cat Meme Machine</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="top">
+        <div class="brand">
+          <h1>Cat Meme Machine</h1>
+          <p class="tag">Every roll is a one-of-one. Some are absurdly rare.</p>
         </div>
-        <div class="cmg-style-btn" data-style="cute">
-          <span class="preview" style="font-family:'Baloo 2',sans-serif;">bubble</span>
-          Cute
+        <div class="hud">
+          <div class="hud-item"><span class="hud-label">Level</span><span class="hud-val" id="level">1</span></div>
+          <div class="hud-item xp"><span class="hud-label">XP</span><div class="bar"><div class="bar-fill" id="xpFill"></div></div><span class="hud-sub" id="xpText"></span></div>
+          <div class="hud-item"><span class="hud-label">Rolls</span><span class="hud-val" id="rolls">0</span></div>
+          <div class="hud-item"><span class="hud-label">Best</span><span class="hud-val" id="best">—</span></div>
         </div>
-        <div class="cmg-style-btn" data-style="glitch">
-          <span class="preview" style="font-family:'Space Mono',monospace; color:#7EE8C7;">gl1tch</span>
-          Glitch
-        </div>
-        <div class="cmg-style-btn" data-style="news">
-          <span class="preview" style="font-family:'Playfair Display',serif; font-style:italic;">Caption</span>
-          Newspaper
-        </div>
-        <div class="cmg-style-btn" data-style="marker">
-          <span class="preview" style="font-family:'Permanent Marker',cursive;">Sharpie</span>
-          Marker
-        </div>
-        <div class="cmg-style-btn" data-style="sticker">
-          <span class="preview" style="font-family:'Luckiest Guy',cursive; color:#FFD166; text-shadow:-1px 1px 0 #241623;">STICKER</span>
-          Sticker
-        </div>
-        <div class="cmg-style-btn" data-style="typewriter">
-          <span class="preview" style="font-family:'Special Elite',cursive;">typed.</span>
-          Typewriter
-        </div>
-        <div class="cmg-style-btn" data-style="neon">
-          <span class="preview" style="font-family:'Tilt Neon',sans-serif; color:#FF2D95; text-shadow:0 0 6px #FF2D95;">neon</span>
-          Neon
-        </div>
-      </div>
-    </div>
+      </header>
 
-    <div class="cmg-btn-row">
-      <button class="cmg-btn shuffle" id="cmgShuffle">🎲 New cat</button>
-      <button class="cmg-btn save" id="cmgSave">⬇ Save PNG</button>
-    </div>
-    <p class="cmg-save-note" id="cmgSaveNote" hidden>⚠️ This cat's image host blocked PNG export — right-click the photo to save it instead.</p>
-  </div>
-
-  <div class="cmg-stage">
-    <div class="cmg-frame">
-      <div class="cmg-tape"></div>
-      <div style="position:relative;">
-        <canvas id="cmgCanvas" width="600" height="600"></canvas>
-        <div class="cmg-status" id="cmgStatus">
-          <div class="cmg-status-box">
-            <span id="cmgStatusMsg">fetching a cat…</span>
-            <button class="cmg-retry" id="cmgRetry" hidden>↻ try again</button>
+      <main class="grid">
+        <section class="stage-col">
+          <div class="card" id="card" data-tier="Common">
+            <div class="card-head">
+              <span class="card-name" id="name">—</span>
+              <span class="card-serial" id="serial"></span>
+            </div>
+            <div class="art-wrap">
+              <canvas id="art" width="480" height="480" aria-label="Your generated creature"></canvas>
+              <div class="reveal" id="reveal" aria-live="polite"></div>
+            </div>
+            <div class="card-foot">
+              <span class="tier-badge" id="tier">Common</span>
+              <span class="odds" id="odds"></span>
+            </div>
           </div>
+
+          <div class="species" role="radiogroup" aria-label="Species" id="species"></div>
+
+          <button class="roll" id="roll"><span>ROLL</span><small>space</small></button>
+
+          <div class="luck">
+            <div class="luck-head"><span>🍀 Luck</span><span id="luckText"></span></div>
+            <div class="bar"><div class="bar-fill luck-fill" id="luckFill"></div></div>
+          </div>
+
+          <div class="actions">
+            <button id="save" class="btn">♥ Save</button>
+            <button id="dlArt" class="btn">⬇ PNG</button>
+            <button id="dlCard" class="btn">🃏 Rarity card</button>
+            <button id="share" class="btn">🔗 Link</button>
+          </div>
+        </section>
+
+        <section class="side-col">
+          <div class="panel">
+            <h2>Traits</h2>
+            <ul class="traits" id="traits"></ul>
+          </div>
+          <div class="panel">
+            <h2>Pull history</h2>
+            <ul class="dex" id="dex"></ul>
+          </div>
+          <div class="panel">
+            <h2>Achievements <span class="count" id="achCount"></span></h2>
+            <ul class="ach" id="ach"></ul>
+          </div>
+        </section>
+      </main>
+
+      <section class="panel collection-panel">
+        <div class="coll-head">
+          <h2>Collection <span class="count" id="collCount"></span></h2>
+          <select id="sort" aria-label="Sort collection">
+            <option value="new">Newest</option>
+            <option value="rare">Rarest</option>
+          </select>
         </div>
-      </div>
-      <div class="cmg-caption-line" id="cmgCatLabel">source: thecatapi.com</div>
+        <div class="collection" id="collection"></div>
+        <p class="empty" id="collEmpty">Nothing saved yet. Roll something you love and hit ♥ Save.</p>
+      </section>
+
+      <footer class="foot">Saved in this browser only. Share a creature with 🔗 Link, which puts its DNA in the URL.</footer>
     </div>
-  </div>
-</div>
-
-<script>
-(function(){
-  let canvas = document.getElementById('cmgCanvas');
-  let ctx = canvas.getContext('2d');
-  const statusEl = document.getElementById('cmgStatus');
-  const statusMsg = document.getElementById('cmgStatusMsg');
-  const retryBtn = document.getElementById('cmgRetry');
-  const textInput = document.getElementById('cmgText');
-  const styleGrid = document.getElementById('cmgStyleGrid');
-  const shuffleBtn = document.getElementById('cmgShuffle');
-  const saveBtn = document.getElementById('cmgSave');
-  const saveNote = document.getElementById('cmgSaveNote');
-  const catLabel = document.getElementById('cmgCatLabel');
-
-  let currentStyle = 'classic';
-  let currentImg = null;
-  let canDownload = true;
-
-  function wrapLines(text, maxWidth){
-    const words = text.split(/\s+/).filter(Boolean);
-    const lines = [];
-    let line = '';
-    for (const w of words){
-      const test = line ? line + ' ' + w : w;
-      if (ctx.measureText(test).width > maxWidth && line){
-        lines.push(line);
-        line = w;
-      } else {
-        line = test;
-      }
-    }
-    if (line) lines.push(line);
-    return lines;
-  }
-
-  function drawClassic(text){
-    const W = canvas.width;
-    const fontSize = Math.round(W * 0.09);
-    ctx.font = `${fontSize}px Anton, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.lineWidth = fontSize * 0.14;
-    ctx.strokeStyle = '#000';
-    ctx.fillStyle = '#fff';
-    const lines = wrapLines(text.toUpperCase(), W * 0.9);
-    const lineH = fontSize * 1.05;
-    let y = 20 + fontSize;
-    for (const line of lines){
-      ctx.strokeText(line, W/2, y);
-      ctx.fillText(line, W/2, y);
-      y += lineH;
-    }
-  }
-
-  function drawCute(text){
-    const W = canvas.width, H = canvas.height;
-    const fontSize = Math.round(W * 0.075);
-    ctx.font = `700 ${fontSize}px 'Baloo 2', sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.lineWidth = fontSize * 0.16;
-    ctx.strokeStyle = '#fff';
-    const lines = wrapLines(text, W * 0.82);
-    const lineH = fontSize * 1.15;
-    const blockH = lines.length * lineH;
-    const padY = 22;
-    const bubbleY = H - blockH - padY * 2;
-
-    ctx.fillStyle = 'rgba(255,255,255,0.92)';
-    roundRect(W*0.06, bubbleY, W*0.88, blockH + padY*2, 26);
-    ctx.fill();
-
-    ctx.fillStyle = '#FF6B5C';
-    let y = bubbleY + padY + fontSize * 0.85;
-    for (const line of lines){
-      ctx.strokeText(line, W/2, y);
-      ctx.fillText(line, W/2, y);
-      y += lineH;
-    }
-  }
-
-  function roundRect(x, y, w, h, r){
-    ctx.beginPath();
-    ctx.moveTo(x+r, y);
-    ctx.arcTo(x+w, y, x+w, y+h, r);
-    ctx.arcTo(x+w, y+h, x, y+h, r);
-    ctx.arcTo(x, y+h, x, y, r);
-    ctx.arcTo(x, y, x+w, y, r);
-    ctx.closePath();
-  }
-
-  function drawGlitch(text){
-    const W = canvas.width, H = canvas.height;
-    const fontSize = Math.round(W * 0.065);
-    ctx.font = `700 ${fontSize}px 'Space Mono', monospace`;
-    ctx.textAlign = 'center';
-    const lines = wrapLines(text.toUpperCase(), W * 0.88);
-    const lineH = fontSize * 1.3;
-    const blockH = lines.length * lineH;
-    let y = H - blockH - 26;
-
-    // scanlines
-    ctx.save();
-    ctx.globalAlpha = 0.18;
-    ctx.fillStyle = '#000';
-    for (let sy = 0; sy < H; sy += 4){
-      ctx.fillRect(0, sy, W, 2);
-    }
-    ctx.restore();
-
-    for (const line of lines){
-      y += lineH;
-      ctx.fillStyle = 'rgba(255,45,85,0.75)';
-      ctx.fillText(line, W/2 - 3, y - 2);
-      ctx.fillStyle = 'rgba(126,232,199,0.75)';
-      ctx.fillText(line, W/2 + 3, y + 2);
-      ctx.fillStyle = '#fff';
-      ctx.fillText(line, W/2, y);
-    }
-  }
-
-  function drawNews(text){
-    const W = canvas.width, H = canvas.height;
-    const barH = Math.round(H * 0.16);
-    ctx.fillStyle = 'rgba(255,248,240,0.96)';
-    ctx.fillRect(0, H - barH, W, barH);
-    ctx.strokeStyle = '#241623';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, H - barH);
-    ctx.lineTo(W, H - barH);
-    ctx.stroke();
-
-    const fontSize = Math.round(W * 0.05);
-    ctx.font = `italic 700 ${fontSize}px 'Playfair Display', serif`;
-    ctx.fillStyle = '#241623';
-    ctx.textAlign = 'center';
-    const lines = wrapLines(text, W * 0.88).slice(0, 3);
-    const lineH = fontSize * 1.2;
-    const startY = H - barH + (barH - lines.length * lineH) / 2 + fontSize * 0.85;
-    let y = startY;
-    for (const line of lines){
-      ctx.fillText(line, W/2, y);
-      y += lineH;
-    }
-  }
-
-  function drawMarker(text){
-    // hand-scrawled sharpie: jaunty alternating tilt, double-inked strokes
-    const W = canvas.width;
-    const fontSize = Math.round(W * 0.08);
-    ctx.font = `${fontSize}px 'Permanent Marker', cursive`;
-    ctx.textAlign = 'center';
-    const lines = wrapLines(text, W * 0.84);
-    const lineH = fontSize * 1.18;
-    let y = 24 + fontSize;
-    lines.forEach((line, i) => {
-      const tilt = (i % 2 === 0 ? -1 : 1) * 0.03;
-      ctx.save();
-      ctx.translate(W/2, y);
-      ctx.rotate(tilt);
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = fontSize * 0.18;
-      ctx.strokeStyle = 'rgba(20,10,20,0.9)';
-      ctx.strokeText(line, 0, 0);
-      ctx.fillStyle = '#fff';
-      ctx.fillText(line, 0, 0);
-      ctx.globalAlpha = 0.35;
-      ctx.fillText(line, 1.5, 1);
-      ctx.restore();
-      y += lineH;
-    });
-  }
-
-  function drawSticker(text){
-    // die-cut sticker: fat white border, dark inner outline, sunny fill, drop shadow
-    const W = canvas.width, H = canvas.height;
-    const fontSize = Math.round(W * 0.085);
-    ctx.font = `${fontSize}px 'Luckiest Guy', cursive`;
-    ctx.textAlign = 'center';
-    ctx.lineJoin = 'round';
-    const lines = wrapLines(text.toUpperCase(), W * 0.78);
-    const lineH = fontSize * 1.18;
-    let y = H - lines.length * lineH - 20 + fontSize * 0.95;
-    lines.forEach((line, i) => {
-      const tilt = (i % 2 === 0 ? -1 : 1) * 0.02;
-      ctx.save();
-      ctx.translate(W/2, y);
-      ctx.rotate(tilt);
-      ctx.shadowColor = 'rgba(0,0,0,0.4)';
-      ctx.shadowOffsetY = fontSize * 0.09;
-      ctx.lineWidth = fontSize * 0.34;
-      ctx.strokeStyle = '#fff';
-      ctx.strokeText(line, 0, 0);
-      ctx.shadowColor = 'transparent';
-      ctx.lineWidth = fontSize * 0.12;
-      ctx.strokeStyle = '#241623';
-      ctx.strokeText(line, 0, 0);
-      ctx.fillStyle = '#FFD166';
-      ctx.fillText(line, 0, 0);
-      ctx.restore();
-      y += lineH;
-    });
-  }
-
-  function drawTypewriter(text){
-    // typed label strips taped over the photo, alternating tiny tilts
-    const W = canvas.width, H = canvas.height;
-    const fontSize = Math.round(W * 0.048);
-    ctx.font = `${fontSize}px 'Special Elite', 'Courier New', monospace`;
-    ctx.textAlign = 'center';
-    const lines = wrapLines(text, W * 0.8);
-    const lineH = fontSize * 1.75;
-    const padX = fontSize * 0.7;
-    let y = H - lines.length * lineH - 26 + fontSize;
-    lines.forEach((line, i) => {
-      const w = ctx.measureText(line).width;
-      const tilt = (i % 2 === 0 ? 1 : -1) * 0.012;
-      ctx.save();
-      ctx.translate(W/2, y);
-      ctx.rotate(tilt);
-      ctx.fillStyle = 'rgba(255,248,240,0.94)';
-      ctx.shadowColor = 'rgba(0,0,0,0.3)';
-      ctx.shadowBlur = 6;
-      ctx.shadowOffsetY = 2;
-      ctx.fillRect(-w/2 - padX, -fontSize * 1.05, w + padX * 2, fontSize * 1.55);
-      ctx.shadowColor = 'transparent';
-      ctx.fillStyle = '#241623';
-      ctx.fillText(line, 0, 0);
-      ctx.restore();
-      y += lineH;
-    });
-  }
-
-  function drawNeon(text){
-    // neon sign: dark scrim at the bottom, layered pink glow, bright core
-    const W = canvas.width, H = canvas.height;
-    const fontSize = Math.round(W * 0.078);
-    ctx.font = `${fontSize}px 'Tilt Neon', sans-serif`;
-    ctx.textAlign = 'center';
-    const lines = wrapLines(text, W * 0.84);
-    const lineH = fontSize * 1.35;
-    const blockH = lines.length * lineH;
-    const scrimTop = Math.max(0, H - blockH - 60);
-
-    const grad = ctx.createLinearGradient(0, scrimTop, 0, H);
-    grad.addColorStop(0, 'rgba(10,4,18,0)');
-    grad.addColorStop(0.35, 'rgba(10,4,18,0.55)');
-    grad.addColorStop(1, 'rgba(10,4,18,0.8)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, scrimTop, W, H - scrimTop);
-
-    let y = H - blockH - 20 + fontSize;
-    for (const line of lines){
-      ctx.save();
-      ctx.shadowColor = '#FF2D95';
-      ctx.fillStyle = '#FF2D95';
-      for (const blur of [fontSize * 0.9, fontSize * 0.45]){
-        ctx.shadowBlur = blur;
-        ctx.fillText(line, W/2, y);
-      }
-      ctx.shadowBlur = fontSize * 0.2;
-      ctx.fillStyle = '#FFE4F2';
-      ctx.fillText(line, W/2, y);
-      ctx.restore();
-      y += lineH;
-    }
-  }
-
-  const STYLES = {
-    classic: drawClassic,
-    cute: drawCute,
-    glitch: drawGlitch,
-    news: drawNews,
-    marker: drawMarker,
-    sticker: drawSticker,
-    typewriter: drawTypewriter,
-    neon: drawNeon,
-  };
-
-  function render(){
-    if (!currentImg) return;
-    const W = canvas.width, H = canvas.height;
-    ctx.clearRect(0, 0, W, H);
-
-    // draw cat cover-fit
-    const ir = currentImg.width / currentImg.height;
-    const cr = W / H;
-    let sx, sy, sw, sh;
-    if (ir > cr){
-      sh = currentImg.height;
-      sw = sh * cr;
-      sx = (currentImg.width - sw) / 2;
-      sy = 0;
-    } else {
-      sw = currentImg.width;
-      sh = sw / cr;
-      sx = 0;
-      sy = (currentImg.height - sh) / 2;
-    }
-    ctx.drawImage(currentImg, sx, sy, sw, sh, 0, 0, W, H);
-
-    const text = textInput.value.trim();
-    if (!text) return;
-
-    const draw = STYLES[currentStyle];
-    if (draw) draw(text);
-  }
-
-  // --- cat loading -------------------------------------------------------
-  // thecatapi's image CDN (cdn2.thecatapi.com) does not send
-  // Access-Control-Allow-Origin, so loading it with crossOrigin='anonymous'
-  // fails outright, and loading it without taints the canvas (toDataURL
-  // throws). Strategy, in order:
-  //   1. images.weserv.nl proxy (always sends ACAO: *) with CORS -> export OK
-  //   2. original URL with CORS (if the proxy is down / CDN gains CORS)
-  //   3. original URL without CORS -> cat shows, PNG export disabled
-
-  const API_URL = 'https://api.thecatapi.com/v1/images/search?limit=1';
-  const MAX_API_TRIES = 3;
-
-  function corsProxy(url){
-    return 'https://images.weserv.nl/?url=' + encodeURIComponent(url.replace(/^https?:\/\//, ''));
-  }
-
-  function loadImage(url, useCors){
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      if (useCors) img.crossOrigin = 'anonymous';
-      img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error('image failed: ' + url));
-      img.src = url;
-    });
-  }
-
-  function fetchCatUrl(attempt = 1){
-    return fetch(API_URL)
-      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(data => {
-        const url = data && data[0] && data[0].url;
-        if (!url) throw new Error('no url in response');
-        return url;
-      })
-      .catch(err => {
-        if (attempt >= MAX_API_TRIES) throw err;
-        return new Promise(res => setTimeout(res, 500 * Math.pow(2, attempt - 1)))
-          .then(() => fetchCatUrl(attempt + 1));
-      });
-  }
-
-  function showStatus(msg, withRetry){
-    statusEl.style.display = 'flex';
-    statusMsg.textContent = msg;
-    retryBtn.hidden = !withRetry;
-  }
-
-  function canvasIsTainted(){
-    try { ctx.getImageData(0, 0, 1, 1); return false; }
-    catch (err) { return true; }
-  }
-
-  // A canvas's origin-clean flag can never be reset once tainted, so when a
-  // clean image arrives after a tainted one, swap in a fresh canvas element.
-  function freshCanvasIfTainted(){
-    if (!canvasIsTainted()) return;
-    const clone = canvas.cloneNode(false);
-    canvas.parentNode.replaceChild(clone, canvas);
-    canvas = clone;
-    ctx = canvas.getContext('2d');
-  }
-
-  function updateSaveState(){
-    saveBtn.disabled = !canDownload;
-    saveNote.hidden = canDownload;
-  }
-
-  let loadToken = 0;
-  function loadCat(){
-    const token = ++loadToken; // ignore results from a superseded shuffle
-    showStatus('fetching a cat…', false);
-
-    fetchCatUrl()
-      .then(url =>
-        loadImage(corsProxy(url), true).then(img => ({ img, tainted: false }))
-          .catch(() => loadImage(url, true).then(img => ({ img, tainted: false })))
-          .catch(() => loadImage(url, false).then(img => ({ img, tainted: true })))
-      )
-      .then(({ img, tainted }) => {
-        if (token !== loadToken) return;
-        if (!tainted) freshCanvasIfTainted();
-        currentImg = img;
-        statusEl.style.display = 'none';
-        render();
-        canDownload = !tainted && !canvasIsTainted();
-        updateSaveState();
-      })
-      .catch(() => {
-        if (token !== loadToken) return;
-        showStatus('could not fetch a cat — check your connection', true);
-      });
-  }
-
-  styleGrid.addEventListener('click', (e) => {
-    const btn = e.target.closest('.cmg-style-btn');
-    if (!btn) return;
-    [...styleGrid.children].forEach(c => c.classList.remove('active'));
-    btn.classList.add('active');
-    currentStyle = btn.dataset.style;
-    render();
-  });
-
-  textInput.addEventListener('input', render);
-  shuffleBtn.addEventListener('click', loadCat);
-  retryBtn.addEventListener('click', loadCat);
-
-  saveBtn.addEventListener('click', () => {
-    try {
-      const dataUrl = canvas.toDataURL('image/png');
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = 'cat-meme.png';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    } catch (err) {
-      alert('Could not export this image directly (browser blocked it). Try right-clicking the image to save instead.');
-    }
-  });
-
-  // web fonts may finish loading after the first draw; re-render so the
-  // caption picks up the real faces instead of fallbacks
-  if (document.fonts && document.fonts.ready){
-    document.fonts.ready.then(render);
-  }
-
-  loadCat();
-})();
-</script>
-</body>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>
